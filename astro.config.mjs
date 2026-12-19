@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 
 // Il dominio si puo' cambiare senza toccare il codice: SITE_URL=https://sin-arch.it npm run build
 export default defineConfig({
-  site: process.env.SITE_URL ?? "https://test.sin-arch.it",
+  site: process.env.SITE_URL ?? "https://sin-arch.it",
   integrations: [mdx(), sitemap()],
   image: {
     // Le foto sono gia' in WebP: qualita' di default piu' bassa, differenza non visibile.
