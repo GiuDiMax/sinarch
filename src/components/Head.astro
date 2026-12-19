@@ -2,46 +2,38 @@
 import "../styles/global.css";
 import "../styles/menu.css";
 import "../styles/custom.css";
-// import "@fontsource/inter/latin-400.css";
-// import "@fontsource/inter/latin-600.css";
-// import "@fontsource/lora/400.css";
-// import "@fontsource/lora/600.css";
-import "node_modules/@fontsource-variable/inter-tight/wght.css";
-import "node_modules/@fontsource-variable/inter-tight/wght-italic.css";
-// import inter400 from "@fontsource/inter/files/inter-latin-400-normal.woff2";
-// import inter600 from "@fontsource/inter/files/inter-latin-600-normal.woff2";
-// import lora400 from "@fontsource/lora/files/lora-latin-400-normal.woff2";
-// import lora600 from "@fontsource/lora/files/lora-latin-600-normal.woff2";
+import "@fontsource-variable/inter-tight/wght.css";
 import inter_tight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2";
-import inter_tight_italic from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-italic.woff2";
-import {ViewTransitions} from "astro:transitions";
+import { ViewTransitions } from "astro:transitions";
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import defaultOg from "../assets/slider/01.webp";
+import { SITE } from "@consts";
 
 interface Props {
     title: string;
     description: string;
-    image?: string;
+    image?: ImageMetadata;
+    jsonLd?: Record<string, unknown>;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const {title, description, image = "/nano.png"} = Astro.props;
+const {title, description, image = defaultOg, jsonLd} = Astro.props;
+
+// Anteprima social 1200x630 in JPEG (formato accettato da tutti gli scraper).
+const og = await getImage({src: image, width: 1200, height: 630, fit: "cover", format: "jpeg", quality: 80});
+const ogURL = new URL(og.src, Astro.site ?? Astro.url);
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<!--<link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)">-->
-<!--<link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: light)">-->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/x-icon" href="/favicon.svg">
 <meta name="generator" content={Astro.generator}/>
 
-<!-- Font preloads -->
+<!-- Font preload (solo il carattere normale: il corsivo non e' usato) -->
 <link rel="preload" href={inter_tight} as="font" type="font/woff2" crossorigin/>
-<link rel="preload" href={inter_tight_italic} as="font" type="font/woff2" crossorigin/>
-<!--<link rel="preload" href={inter600} as="font" type="font/woff2" crossorigin/>-->
-<!--<link rel="preload" href={lora400} as="font" type="font/woff2" crossorigin/>-->
-<!--<link rel="preload" href={lora600} as="font" type="font/woff2" crossorigin/>-->
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL}/>
@@ -53,17 +45,23 @@ const {title, description, image = "/nano.png"} = Astro.props;
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website"/>
-<meta property="og:url" content={Astro.url}/>
+<meta property="og:site_name" content={SITE.NAME}/>
+<meta property="og:locale" content="it_IT"/>
+<meta property="og:url" content={canonicalURL}/>
 <meta property="og:title" content={title}/>
 <meta property="og:description" content={description}/>
-<meta property="og:image" content={new URL(image, Astro.url)}/>
+<meta property="og:image" content={ogURL}/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image"/>
-<meta property="twitter:url" content={Astro.url}/>
+<meta property="twitter:url" content={canonicalURL}/>
 <meta property="twitter:title" content={title}/>
 <meta property="twitter:description" content={description}/>
-<meta property="twitter:image" content={new URL(image, Astro.url)}/>
+<meta property="twitter:image" content={ogURL}/>
+
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)}/>}
 
 <ViewTransitions/>
 
@@ -80,9 +78,8 @@ const {title, description, image = "/nano.png"} = Astro.props;
 </script>
 
 <script is:inline>
+    // Il sito e' solo a tema chiaro: niente logica di tema.
     function init() {
-        localStorage.setItem("theme", "light");
-        preloadTheme();
         onScroll();
         animate();
 
@@ -92,33 +89,7 @@ const {title, description, image = "/nano.png"} = Astro.props;
         const backToPrev = document.getElementById("back-to-prev");
         backToPrev?.addEventListener("click", () => window.history.back());
 
-        const lightThemeButton = document.getElementById("light-theme-button");
-        lightThemeButton?.addEventListener("click", () => {
-            localStorage.setItem("theme", "light");
-            toggleTheme(false);
-        });
-
-        const darkThemeButton = document.getElementById("dark-theme-button");
-        darkThemeButton?.addEventListener("click", () => {
-            localStorage.setItem("theme", "dark");
-            toggleTheme(true);
-        });
-
-        const systemThemeButton = document.getElementById("system-theme-button");
-        systemThemeButton?.addEventListener("click", () => {
-            localStorage.setItem("theme", "system");
-            toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
-        });
-
-        window.matchMedia("(prefers-color-scheme: dark)")
-            .addEventListener("change", event => {
-                    if (localStorage.theme === "system") {
-                        toggleTheme(event.matches);
-                    }
-                }
-            );
-
-        document.addEventListener("scroll", onScroll);
+        document.addEventListener("scroll", onScroll, {passive: true});
     }
 
     function animate() {
@@ -127,7 +98,7 @@ const {title, description, image = "/nano.png"} = Astro.props;
         animateElements.forEach((element, index) => {
             setTimeout(() => {
                 element.classList.add("show");
-            }, index * 150);
+            }, Math.min(index, 6) * 100);
         });
     }
 
@@ -147,45 +118,6 @@ const {title, description, image = "/nano.png"} = Astro.props;
         });
     }
 
-    function toggleTheme(dark) {
-        const css = document.createElement("style");
-
-        css.appendChild(
-            document.createTextNode(
-                `* {
-             -webkit-transition: none !important;
-             -moz-transition: none !important;
-             -o-transition: none !important;
-             -ms-transition: none !important;
-             transition: none !important;
-          }
-        `,
-            )
-        );
-
-        document.head.appendChild(css);
-
-        if (dark) {
-            document.documentElement.classList.add("dark");
-        } else {
-            document.documentElement.classList.remove("dark");
-        }
-
-        window.getComputedStyle(css).opacity;
-        document.head.removeChild(css);
-    }
-
-    function preloadTheme() {
-        const userTheme = localStorage.theme;
-
-        if (userTheme === "light" || userTheme === "dark") {
-            toggleTheme(userTheme === "dark");
-        } else {
-            toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
-        }
-    }
-
     document.addEventListener("DOMContentLoaded", () => init());
     document.addEventListener("astro:after-swap", () => init());
-    preloadTheme();
 </script>

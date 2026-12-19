@@ -1,14 +1,12 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
-//import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
-//import FormattedDate from "@components/FormattedDate.astro";
-//import { readingTime } from "@lib/utils";
 import BackToPrev from "@components/BackToPrev.astro";
-//import Link from "@components/Link.astro";
-import Gallery from "../../components/Gallery.astro";
-import SmallPageLayout from "../../layouts/SmallPageLayout.astro";
-import fs from 'fs';
+import Gallery from "@components/Gallery.astro";
+import Photos from "@components/Photos.astro";
+import Lightbox from "@components/Lightbox.astro";
+import SmallPageLayout from "@layouts/SmallPageLayout.astro";
+import { imagesIn } from "@lib/images";
 
 export async function getStaticPaths() {
   const projects = (await getCollection("progetti"))
@@ -24,15 +22,9 @@ type Props = CollectionEntry<"progetti">;
 const project = Astro.props;
 const { Content } = await project.render();
 
-const dir = `public/progetti/${project.slug}`
-const dir2 = dir.replace('public/','/')
-let images: string[] = [];
-try {
-  images = fs.readdirSync(dir).filter(file =>
-      /\.(png|jpe?g|gif|webp)$/i.test(file) && !/^preview\./i.test(file)
-  );
-}catch{}
-export { images };
+const images = imagesIn(`progetti/${project.slug}`, { skipPreview: true });
+const slides = imagesIn(`progetti/${project.slug}/swiper`);
+const preview = imagesIn(`progetti/${project.slug}`).find((i) => /^preview\./i.test(i.name));
 ---
 
 <style>
@@ -69,14 +61,14 @@ export { images };
 
 </style>
 
-<SmallPageLayout title={project.data.title} description={project.data.description}>
+<SmallPageLayout title={project.data.title} description={project.data.description} image={preview?.src}>
   <Container>
     <div class="animate">
       <BackToPrev href="/progetti"></BackToPrev>
     </div>
     <ul class="submenu uppercase text-white">
       <li><a href="#gallery">Gallery</a></li>
-      <li><a href="#disegni">Disegni</a></li>
+      {slides.length > 0 && <li><a href="#disegni">Disegni</a></li>}
       <li><a href="#content">Testo</a></li>
       <li><a href="#info">Info</a></li>
     </ul>
@@ -86,14 +78,12 @@ export { images };
       </div>
     </div>
     <article id="gallery" class="animate testo">
-      <div class="flex flex-col gap-20 mb-10 mt-20">
-        {images.map((image, index) => (
-            <img data-fancybox="gallery" class="img_fancybox" src={`${dir2}/${image}`} alt={image} />
-        ))}
-      </div>
-      <div id="disegni">
-        <Gallery dir={'public/progetti/'+project.slug+'/swiper'} />
-      </div>
+      <Photos images={images} alt={project.data.title} />
+      {slides.length > 0 && (
+        <div id="disegni">
+          <Gallery images={slides} alt={`${project.data.title}, disegni`} />
+        </div>
+      )}
       <div id="content" class="mb-10 text-black">
         <Content />
       </div>
@@ -114,4 +104,5 @@ export { images };
       </ul>
     </ul>
   </Container>
+  <Lightbox />
 </SmallPageLayout>

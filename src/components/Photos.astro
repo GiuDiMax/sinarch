@@ -1,0 +1,31 @@
+---
+import { Image, getImage } from "astro:assets";
+import type { Img } from "@lib/images";
+
+type Props = { images: Img[]; alt: string };
+const { images, alt } = Astro.props;
+
+// Versione grande per la lightbox (Fancybox).
+const full = await Promise.all(
+  images.map((image) => getImage({ src: image.src, width: 2200, format: "webp", quality: 80 }))
+);
+---
+
+<div class="flex flex-col gap-20 mb-10 mt-20">
+  {
+    images.map((image, i) => (
+      <a href={full[i].src} data-fancybox="gallery" data-caption={`${alt} (${i + 1} di ${images.length})`} class="block">
+        <Image
+          src={image.src}
+          alt={`${alt} (${i + 1} di ${images.length})`}
+          widths={[640, 800, 1200, 1600]}
+          sizes="(max-width: 800px) 90vw, 800px"
+          quality={75}
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchpriority={i === 0 ? "high" : "auto"}
+          class="img_fancybox"
+        />
+      </a>
+    ))
+  }
+</div>

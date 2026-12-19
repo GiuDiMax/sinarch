@@ -2,7 +2,6 @@
   "name": "sin-arch",
   "type": "module",
   "version": "1.0.0",
-  "packageManager": "pnpm@9.12.0",
   "scripts": {
     "dev": "astro dev",
     "dev:network": "astro dev --host",
@@ -14,29 +13,26 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.4",
     "@astrojs/mdx": "^3.1.7",
-    "@astrojs/rss": "^4.0.7",
     "@astrojs/sitemap": "^3.2.0",
     "@astrojs/tailwind": "^5.1.1",
-    "@eslint/plugin-kit": "^0.2.3",
-    "@fancyapps/fancybox": "^3.5.7",
     "@fancyapps/ui": "^5.0.36",
     "@fontsource-variable/inter-tight": "^5.1.0",
-    "@fontsource/inter": "^5.1.0",
-    "@fontsource/lora": "^5.1.0",
     "@tailwindcss/typography": "^0.5.15",
-    "@typescript-eslint/eslint-plugin": "^8.8.0",
-    "@typescript-eslint/parser": "^8.8.0",
     "astro": "^4.15.11",
     "clsx": "^2.1.1",
-    "eslint": "^9.12.0",
-    "eslint-plugin-astro": "^1.2.4",
-    "eslint-plugin-jsx-a11y": "^6.10.0",
     "sharp": "^0.33.5",
     "swiper": "^11.1.14",
     "tailwind-merge": "^2.5.3",
-    "tailwindcss": "^3.4.13",
-    "typescript": "^5.6.2"
+    "tailwindcss": "^3.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.6.2",
+    "eslint": "^9.12.0",
+    "eslint-plugin-astro": "^1.2.4",
+    "eslint-plugin-jsx-a11y": "^6.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.8.0",
+    "@typescript-eslint/parser": "^8.8.0"
   }
 }

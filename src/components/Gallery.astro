@@ -1,54 +1,66 @@
 ---
-import fs from 'fs';
-//import path from 'path';
-const { dir } = Astro.props;
-const dir2 = dir.replace('public/','/')
-//const isDev = import.meta.env.MODE === 'development';
-//const imagesDir = isDev ? path.resolve('public', dir) : path.resolve(dir);
-let images: string[] = [];
-try {
-    images = fs.readdirSync(dir).filter(file => /\.(png|jpe?g|gif|webp)$/i.test(file));
-}catch{}
-export { images };
+import { Image } from "astro:assets";
+import type { Img } from "@lib/images";
+
+type Props = {
+  images: Img[];
+  alt: string;
+  /** Prima immagine caricata subito (LCP), le altre in lazy. */
+  priority?: boolean;
+  sizes?: string;
+  class?: string;
+};
+
+const { images, alt, priority = false, sizes = "(max-width: 800px) 100vw, 800px", class: className } = Astro.props;
 ---
 
-<div class="swiper mySwiper">
-    <div class="swiper-wrapper">
-        {images.map(image => (
-                <div class="swiper-slide"><img src={`${dir2}/${image}`} alt={image} /></div>
+{
+  images.length > 0 && (
+    <div class:list={["swiper mySwiper", className]}>
+      <div class="swiper-wrapper">
+        {images.map((image, i) => (
+          <div class="swiper-slide">
+            <Image
+              src={image.src}
+              alt={`${alt} (${i + 1} di ${images.length})`}
+              widths={[640, 1024, 1600, 2000]}
+              sizes={sizes}
+              quality={75}
+              loading={priority && i === 0 ? "eager" : "lazy"}
+              fetchpriority={priority && i === 0 ? "high" : "auto"}
+              decoding={priority && i === 0 ? "sync" : "async"}
+            />
+          </div>
         ))}
+      </div>
+      <div class="swiper-button-next" aria-label="Immagine successiva" />
+      <div class="swiper-button-prev" aria-label="Immagine precedente" />
     </div>
-    <div class="swiper-button-next"></div>
-    <div class="swiper-button-prev"></div>
-</div>
+  )
+}
 
 <script>
-    import Swiper from 'swiper';
-    import { Navigation, Thumbs, Autoplay } from "swiper/modules";
-    //Mousewheel
-    import 'swiper/css';
-    import 'swiper/css/navigation';
-    import 'swiper/css/pagination';
+  import Swiper from "swiper";
+  import { Navigation, Autoplay } from "swiper/modules";
+  import "swiper/css";
+  import "swiper/css/navigation";
 
-    //document.addEventListener("DOMContentLoaded", () => gallery());
-    //document.addEventListener("astro:after-swap", () => gallery());
-    document.addEventListener("astro:page-load", () => gallery());
+  function gallery() {
+    document.querySelectorAll<HTMLElement>(".mySwiper").forEach((el) => {
+      if (el.dataset.ready) return;
+      el.dataset.ready = "1";
+      new Swiper(el, {
+        modules: [Navigation, Autoplay],
+        loop: true,
+        speed: 500,
+        navigation: {
+          nextEl: el.querySelector<HTMLElement>(".swiper-button-next"),
+          prevEl: el.querySelector<HTMLElement>(".swiper-button-prev"),
+        },
+        autoplay: { delay: 4000, pauseOnMouseEnter: true },
+      });
+    });
+  }
 
-    function gallery() {
-        //console.log('gallery')
-        new Swiper('.mySwiper', {
-            modules: [Navigation, Thumbs, Autoplay],
-            mousewheel: true,
-            freeMode: true,
-            loop: true,
-            speed: 500,
-            navigation: {
-                nextEl: ".swiper-button-next",
-                prevEl: ".swiper-button-prev",
-            },
-            autoplay: {
-                delay: 4000,
-            },
-        });
-    }
+  document.addEventListener("astro:page-load", gallery);
 </script>

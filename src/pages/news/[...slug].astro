@@ -2,13 +2,10 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 //import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
-import FormattedDate from "@components/FormattedDate.astro";
-import { readingTime } from "@lib/utils";
 import BackToPrev from "@components/BackToPrev.astro";
-//import Link from "@components/Link.astro";
-import Gallery from "../../components/Gallery.astro";
-import SmallPageLayout from "../../layouts/SmallPageLayout.astro";
-import fs from 'fs';
+import SmallPageLayout from "@layouts/SmallPageLayout.astro";
+import { Image } from "astro:assets";
+import { imageAt } from "@lib/images";
 
 export async function getStaticPaths() {
   const news = (await getCollection("news"))
@@ -24,8 +21,7 @@ type Props = CollectionEntry<"news">;
 const news = Astro.props;
 const { Content } = await news.render();
 
-const dir = `public/news/`
-const dir2 = dir.replace('public/','/')
+const img = imageAt(`news/${news.slug}.webp`);
 ---
 
 <style>
@@ -59,7 +55,7 @@ const dir2 = dir.replace('public/','/')
   }
 </style>
 
-<SmallPageLayout title={news.data.title} description={news.data.description}>
+<SmallPageLayout title={news.data.title} description={news.data.description} image={img}>
   <Container>
     <div class="animate">
       <BackToPrev href="/news"></BackToPrev>
@@ -71,11 +67,13 @@ const dir2 = dir.replace('public/','/')
     </div>
     <article id="gallery" class="animate testo">
       <div class="flex flex-col gap-20 mb-10 mt-20">
-        <a target="_blank" href=`${news.data.link}`><img src={`${dir2}/${news.slug}.webp`} alt={news.slug} /></a>
+        <a target="_blank" rel="noopener" href={news.data.link}>
+          {img && <Image src={img} alt={news.data.title} widths={[640, 800, 1200]} sizes="(max-width: 800px) 90vw, 800px" loading="eager" />}
+        </a>
       </div>
     </article>
     <div>
-      <a href=`${news.data.link}` target="_blank">Clicca qui per leggere l'articolo completo</a>
+      <a href={news.data.link} target="_blank" rel="noopener">Clicca qui per leggere l'articolo completo</a>
     </div>
   </Container>
 </SmallPageLayout>

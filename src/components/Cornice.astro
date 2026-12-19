@@ -1,32 +1,42 @@
 ---
+import { Image } from "astro:assets";
+import { imageAt } from "@lib/images";
+
 const { entry, type = "progetti" } = Astro.props;
 
-// Determina il percorso dell'immagine
 const path = type === "disegni" || type === "news"
-    ? `/${type}/${entry.slug}.webp`
-    : `/${type}/${entry.slug}/preview.webp`;
+    ? `${type}/${entry.slug}.webp`
+    : `${type}/${entry.slug}/preview.webp`;
+const img = imageAt(path);
 
-// Assegna la classe in base al tipo
 const classbis = type === "news" ? "aspect_news" : type === "ricerca" ? "aspect_ricerca" : "";
 ---
 
 <style>
-  .elemento div img {
+  .elemento :global(img) {
     aspect-ratio: 1/1.2;
   }
-  .elemento div .aspect_news {
+  .elemento :global(img.aspect_news) {
     aspect-ratio: 1/1;
     object-fit: contain;
   }
-  .elemento div .aspect_ricerca {
+  .elemento :global(img.aspect_ricerca) {
     object-fit: contain;
   }
 </style>
 
-<!-- Link e struttura -->
 <a href={`/${entry.collection}/${entry.slug}`} class="elemento relative group flex flex-nowrap p-4 hover:bg-black/5 text-black transition-colors duration-300 ease-in-out">
   <div class="flex flex-col flex-1 text-center">
-    <img src={path} alt={`/${entry.slug}`} class={`object-cover ${classbis}`} />
+    {img && (
+      <Image
+        src={img}
+        alt={`${entry.data.title}${entry.data.place ? ", " + entry.data.place : ""}`}
+        widths={[360, 540, 800]}
+        sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
+        quality={72}
+        class={`object-cover ${classbis}`}
+      />
+    )}
     <div class="font-bold mt-3 text-lg">
       {entry.data.title}
     </div>

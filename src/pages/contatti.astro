@@ -2,9 +2,9 @@
 import Container from "@components/Container.astro";
 import SmallPageLayout from "@layouts/SmallPageLayout.astro";
 ---
-<script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCy7AMjsolO9blnuAlGsDP_ZNZTNNaBdI4&callback=initMap"></script>
+<script is:inline type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCy7AMjsolO9blnuAlGsDP_ZNZTNNaBdI4&callback=initMap" async defer></script>
 
-<script type="text/javascript">
+<script is:inline type="text/javascript">
     // document.addEventListener("DOMContentLoaded", () => init());
     // document.addEventListener("astro:after-swap", () => init());
     //
@@ -13,6 +13,11 @@ import SmallPageLayout from "@layouts/SmallPageLayout.astro";
     // }
 
     function initMap() {
+        var mapElement = document.getElementById('map');
+        if (!mapElement) {
+            document.addEventListener('DOMContentLoaded', initMap, {once: true});
+            return;
+        }
         var mapOptions = {
             zoom: 15,
             center: new google.maps.LatLng(41.06277847290039, 16.911672592163086),
@@ -62,7 +67,6 @@ import SmallPageLayout from "@layouts/SmallPageLayout.astro";
                 "stylers": [{"lightness": -25}, {"saturation": -100}]
             }],
         }
-        var mapElement = document.getElementById('map');
         var map = new google.maps.Map(mapElement, mapOptions);
         var marker = new google.maps.Marker({
             position: new google.maps.LatLng(41.06277847290039, 16.911672592163086),
@@ -75,15 +79,6 @@ import SmallPageLayout from "@layouts/SmallPageLayout.astro";
         });
     }
 
-    function init2(){
-        try{
-            initMap()
-        }catch {
-            setTimeout(initMap, 200)
-        }
-    }
-
-    google.maps.event.addDomListener(window, 'load', init2);
 
 </script>
 
@@ -94,7 +89,7 @@ import SmallPageLayout from "@layouts/SmallPageLayout.astro";
     }
 </style>
 
-<SmallPageLayout title="Contatti" description="Contatti">
+<SmallPageLayout title="Contatti" description="Contatta SIN ARCH: via Casalino 178, Triggiano (Bari). Collaborazioni, nuovi progetti, stage e tirocini.">
     <Container>
         <p class="mb-10 testo text-black">
             SIN ARCH si trova in via Casalino 178, 70019 - Triggiano (Bari) <br /><br />

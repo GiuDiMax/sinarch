@@ -3,41 +3,29 @@ import Head from "@components/Head.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import { SITE } from "@consts";
+import type { ImageMetadata } from "astro";
 
 type Props = {
   title: string;
   description: string;
+  image?: ImageMetadata;
+  jsonLd?: Record<string, unknown>;
 };
 
-const { title, description } = Astro.props;
+const { title, description, image, jsonLd } = Astro.props;
 
 ---
 
 <!doctype html>
 <html lang="it">
   <head>
-    <Head title={`${title} | ${SITE.NAME}`} description={description} />
+    <Head title={`${title} | ${SITE.NAME}`} description={description} image={image} jsonLd={jsonLd} />
   </head>
   <body>
     <Header />
     <main>
       <slot />
     </main>
-
-    <script>
-      import { Fancybox } from "@fancyapps/ui";
-      import "@fancyapps/ui/dist/fancybox/fancybox.css";
-
-      //document.addEventListener("DOMContentLoaded", () => init());
-      document.addEventListener("astro:page-load", () => init());
-
-      function init() {
-        Fancybox.defaults.Hash = false;
-        Fancybox.bind("[data-fancybox='gallery']", {
-        });
-      }
-
-    </script>
 
     <Footer />
   </body>

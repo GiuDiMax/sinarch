@@ -1,0 +1,13 @@
+---
+// Fancybox viene caricato solo nelle pagine che lo includono.
+---
+
+<script>
+  import { Fancybox } from "@fancyapps/ui";
+  import "@fancyapps/ui/dist/fancybox/fancybox.css";
+
+  document.addEventListener("astro:page-load", () => {
+    Fancybox.defaults.Hash = false;
+    Fancybox.bind("[data-fancybox='gallery']", {});
+  });
+</script>
