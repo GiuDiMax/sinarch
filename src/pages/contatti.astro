@@ -2,26 +2,14 @@
 import Container from "@components/Container.astro";
 import SmallPageLayout from "@layouts/SmallPageLayout.astro";
 ---
-<script is:inline type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCy7AMjsolO9blnuAlGsDP_ZNZTNNaBdI4&callback=initMap" async defer></script>
 
-<script is:inline type="text/javascript">
-    // document.addEventListener("DOMContentLoaded", () => init());
-    // document.addEventListener("astro:after-swap", () => init());
-    //
-    // function init(){
-    //     try{initMap()}catch{}
-    // }
-
-    function initMap() {
-        var mapElement = document.getElementById('map');
-        if (!mapElement) {
-            document.addEventListener('DOMContentLoaded', initMap, {once: true});
-            return;
-        }
-        var mapOptions = {
-            zoom: 15,
-            center: new google.maps.LatLng(41.06277847290039, 16.911672592163086),
-            styles: [{
+<script>
+    // Caricamento della mappa affidabile anche con la navigazione senza ricaricamento
+    // (ClientRouter): l'evento "load" della finestra non scatta in quel caso.
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const API_KEY = "AIzaSyCy7AMjsolO9blnuAlGsDP_ZNZTNNaBdI4";
+    const POSITION = {lat: 41.06277847290039, lng: 16.911672592163086};
+    const STYLES = [{
                 "featureType": "administrative",
                 "elementType": "all",
                 "stylers": [{"saturation": "-100"}]
@@ -65,21 +53,48 @@ import SmallPageLayout from "@layouts/SmallPageLayout.astro";
                 "featureType": "water",
                 "elementType": "labels",
                 "stylers": [{"lightness": -25}, {"saturation": -100}]
-            }],
+            }];
+
+    let loading: Promise<void> | null = null;
+
+    function loadMapsApi(): Promise<void> {
+        if ((window as any).google?.maps) return Promise.resolve();
+        if (loading) return loading;
+        loading = new Promise<void>((resolve, reject) => {
+            (window as any).__gmapsReady = () => resolve();
+            const script = document.createElement("script");
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&callback=__gmapsReady&loading=async`;
+            script.async = true;
+            script.onerror = () => {
+                loading = null;
+                reject(new Error("Google Maps non raggiungibile"));
+            };
+            document.head.appendChild(script);
+        });
+        return loading;
+    }
+
+    async function initMap() {
+        const mapElement = document.getElementById("map");
+        if (!mapElement) return;
+        try {
+            await loadMapsApi();
+        } catch {
+            return;
         }
-        var map = new google.maps.Map(mapElement, mapOptions);
-        var marker = new google.maps.Marker({
-            position: new google.maps.LatLng(41.06277847290039, 16.911672592163086),
-            map: map,
-            title: 'SIN ARCH',
-            icon: {
-                url: "/favicon.svg",
-                scaledSize: new google.maps.Size(50, 50) // Dimensioni desiderate
-            }
+        // La pagina potrebbe essere cambiata mentre l'API si caricava.
+        if (!mapElement.isConnected) return;
+        const g = (window as any).google;
+        const map = new g.maps.Map(mapElement, {zoom: 15, center: POSITION, styles: STYLES});
+        new g.maps.Marker({
+            position: POSITION,
+            map,
+            title: "SIN ARCH",
+            icon: {url: "/favicon.svg", scaledSize: new g.maps.Size(50, 50)},
         });
     }
 
-
+    document.addEventListener("astro:page-load", initMap);
 </script>
 
 <style>

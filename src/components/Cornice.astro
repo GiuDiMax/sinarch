@@ -5,8 +5,8 @@ import { imageAt } from "@lib/images";
 const { entry, type = "progetti" } = Astro.props;
 
 const path = type === "disegni" || type === "news"
-    ? `${type}/${entry.slug}.webp`
-    : `${type}/${entry.slug}/preview.webp`;
+    ? `${type}/${entry.id}.webp`
+    : `${type}/${entry.id}/preview.webp`;
 const img = imageAt(path);
 
 const classbis = type === "news" ? "aspect_news" : type === "ricerca" ? "aspect_ricerca" : "";
@@ -25,7 +25,7 @@ const classbis = type === "news" ? "aspect_news" : type === "ricerca" ? "aspect_
   }
 </style>
 
-<a href={`/${entry.collection}/${entry.slug}`} class="elemento relative group flex flex-nowrap p-4 hover:bg-black/5 text-black transition-colors duration-300 ease-in-out">
+<a href={`/${entry.collection}/${entry.id}`} class="elemento relative group flex flex-nowrap p-4 hover:bg-black/5 text-black transition-colors duration-300 ease-in-out">
   <div class="flex flex-col flex-1 text-center">
     {img && (
       <Image
@@ -33,7 +33,7 @@ const classbis = type === "news" ? "aspect_news" : type === "ricerca" ? "aspect_
         alt={`${entry.data.title}${entry.data.place ? ", " + entry.data.place : ""}`}
         widths={[360, 540, 800]}
         sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
-        quality={72}
+        quality={80}
         class={`object-cover ${classbis}`}
       />
     )}

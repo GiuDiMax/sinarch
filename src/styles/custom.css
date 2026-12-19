@@ -141,3 +141,28 @@ main{
         line-height: 2.2rem;
     }
 }
+
+/* Leggibilita' di logo e menu sopra foto chiare: velo scuro sfumato + ombra morbida */
+header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(100% + 3.5rem);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .3) 55%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+header.fullheight::before {
+    display: none;
+}
+
+.titlemenu {
+    text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
+}
+
+.icon-menu-container {
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .55));
+}

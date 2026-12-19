@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import { type CollectionEntry, getCollection, render } from "astro:content";
 import Container from "@components/Container.astro";
 import BackToPrev from "@components/BackToPrev.astro";
 import Gallery from "@components/Gallery.astro";
@@ -13,18 +13,18 @@ export async function getStaticPaths() {
     .filter(post => !post.data.draft)
     .sort((a, b) => b.data.year.valueOf() - a.data.year.valueOf());
   return projects.map((project) => ({
-    params: { slug: project.slug },
+    params: { slug: project.id },
     props: project,
   }));
 }
 type Props = CollectionEntry<"progetti">;
 
 const project = Astro.props;
-const { Content } = await project.render();
+const { Content } = await render(project);
 
-const images = imagesIn(`progetti/${project.slug}`, { skipPreview: true });
-const slides = imagesIn(`progetti/${project.slug}/swiper`);
-const preview = imagesIn(`progetti/${project.slug}`).find((i) => /^preview\./i.test(i.name));
+const images = imagesIn(`progetti/${project.id}`, { skipPreview: true });
+const slides = imagesIn(`progetti/${project.id}/swiper`);
+const preview = imagesIn(`progetti/${project.id}`).find((i) => /^preview\./i.test(i.name));
 ---
 
 <style>

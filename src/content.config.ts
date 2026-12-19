@@ -1,7 +1,9 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 const news = defineCollection({
-  type: "content",
+  loader: glob({ pattern: "**/*.md", base: "./src/content/news" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -13,7 +15,7 @@ const news = defineCollection({
 });
 
 const ricerca = defineCollection({
-  type: "content",
+  loader: glob({ pattern: "**/*.md", base: "./src/content/ricerca" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -36,7 +38,7 @@ const ricerca = defineCollection({
 });
 
 const progetti = defineCollection({
-  type: "content",
+  loader: glob({ pattern: "**/*.md", base: "./src/content/progetti" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -59,7 +61,7 @@ const progetti = defineCollection({
 });
 
 const disegni = defineCollection({
-  type: "content",
+  loader: glob({ pattern: "**/*.md", base: "./src/content/disegni" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),

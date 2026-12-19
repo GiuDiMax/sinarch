@@ -12,16 +12,15 @@ export async function getStaticPaths() {
     .filter(post => !post.data.draft)
     .sort((a, b) => b.data.year.valueOf() - a.data.year.valueOf());
   return disegni.map((disegni) => ({
-    params: { slug: disegni.slug },
+    params: { slug: disegni.id },
     props: disegni,
   }));
 }
 type Props = CollectionEntry<"disegni">;
 
 const disegni = Astro.props;
-const { Content } = await disegni.render();
 
-const img = imageAt(`disegni/${disegni.slug}.webp`);
+const img = imageAt(`disegni/${disegni.id}.webp`);
 ---
 
 <style>
@@ -67,7 +66,7 @@ const img = imageAt(`disegni/${disegni.slug}.webp`);
     </div>
     <article id="gallery" class="animate testo">
       <div class="flex flex-col gap-20 mb-10 mt-20">
-        {img && <Image src={img} alt={disegni.data.title} widths={[640, 800, 1200, 1600]} sizes="(max-width: 800px) 90vw, 800px" loading="eager" />}
+        {img && <Image src={img} alt={disegni.data.title} widths={[640, 800, 1200, 1600]} sizes="(max-width: 800px) 90vw, 800px" quality={82} loading="eager" />}
       </div>
     </article>
   </Container>

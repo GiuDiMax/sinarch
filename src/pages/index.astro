@@ -37,6 +37,27 @@ const jsonLd = {
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
     }
+
+    /* Footer leggibile sopra la foto a tutto schermo */
+    footer {
+        position: relative;
+        z-index: 1;
+    }
+    body::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 9rem;
+        z-index: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, .6), rgba(0, 0, 0, .3) 60%, rgba(0, 0, 0, 0));
+        pointer-events: none;
+    }
+    footer, footer a, footer .uppercase {
+        color: #fff !important;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+    }
 </style>
 
 <PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION} jsonLd={jsonLd}>

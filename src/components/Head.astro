@@ -4,7 +4,7 @@ import "../styles/menu.css";
 import "../styles/custom.css";
 import "@fontsource-variable/inter-tight/wght.css";
 import inter_tight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2";
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import defaultOg from "../assets/slider/01.webp";
@@ -63,7 +63,7 @@ const ogURL = new URL(og.src, Astro.site ?? Astro.url);
 
 {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)}/>}
 
-<ViewTransitions/>
+<ClientRouter/>
 
 <script>
     import type {TransitionBeforeSwapEvent} from "astro:transitions/client";
